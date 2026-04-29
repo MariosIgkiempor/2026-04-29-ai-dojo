@@ -22,7 +22,7 @@ class DealFactory extends Factory
         $title = fake()->randomElement([
             'Pizza Margherita -50%',
             'Bowl du jour',
-            "Plat du chef + dessert",
+            'Plat du chef + dessert',
             'Burger signature',
             'Pasta carbonara',
             'Bento déjeuner',
