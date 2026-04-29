@@ -1,0 +1,196 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Deal;
+use App\Models\Restaurant;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+
+class DemoSeeder extends Seeder
+{
+    /**
+     * @var array<int, array<string, mixed>>
+     */
+    private array $restaurants = [
+        [
+            'name' => 'Chez Mario',
+            'cuisine' => 'Italian',
+            'neighborhood' => 'Le Marais',
+            'address' => '12 Rue des Rosiers, 75004 Paris',
+            'latitude' => 48.8575,
+            'longitude' => 2.3625,
+            'image_url' => 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800',
+            'deal_title' => 'Pizza Margherita + verre de vin',
+            'deal_description' => 'Pizza fait maison à la farine bio, basilic frais, tomates San Marzano. Inclut un verre de Chianti.',
+            'deal_image' => 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800',
+            'original' => 2400,
+            'deal_price' => 1200,
+            'quantity' => 15,
+        ],
+        [
+            'name' => 'Le Bistrot du Coin',
+            'cuisine' => 'French',
+            'neighborhood' => 'Saint-Germain',
+            'address' => '34 Boulevard Saint-Germain, 75005 Paris',
+            'latitude' => 48.8504,
+            'longitude' => 2.3460,
+            'image_url' => 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800',
+            'deal_title' => 'Plat du jour + café gourmand',
+            'deal_description' => 'Le plat du chef change chaque jour. Aujourd\'hui : confit de canard, pommes sarladaises.',
+            'deal_image' => 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=800',
+            'original' => 2800,
+            'deal_price' => 1500,
+            'quantity' => 10,
+        ],
+        [
+            'name' => 'Sakura Ramen',
+            'cuisine' => 'Japanese',
+            'neighborhood' => 'Latin Quarter',
+            'address' => '8 Rue Mouffetard, 75005 Paris',
+            'latitude' => 48.8429,
+            'longitude' => 2.3499,
+            'image_url' => 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800',
+            'deal_title' => 'Tonkotsu ramen + gyozas',
+            'deal_description' => 'Bouillon de porc mijoté 12h, nouilles fraîches, 5 gyozas maison.',
+            'deal_image' => 'https://images.unsplash.com/photo-1623341214825-9f4f963727da?w=800',
+            'original' => 2200,
+            'deal_price' => 1100,
+            'quantity' => 12,
+        ],
+        [
+            'name' => 'Taqueria Luna',
+            'cuisine' => 'Mexican',
+            'neighborhood' => 'Bastille',
+            'address' => '22 Rue de la Roquette, 75011 Paris',
+            'latitude' => 48.8551,
+            'longitude' => 2.3735,
+            'image_url' => 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800',
+            'deal_title' => 'Trio de tacos + boisson',
+            'deal_description' => 'Trois tacos au choix : carnitas, poulet, ou champignons. Avec margarita ou agua fresca.',
+            'deal_image' => 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800',
+            'original' => 1800,
+            'deal_price' => 900,
+            'quantity' => 20,
+        ],
+        [
+            'name' => 'Bowl & Co',
+            'cuisine' => 'Mediterranean',
+            'neighborhood' => 'Montmartre',
+            'address' => '5 Rue des Abbesses, 75018 Paris',
+            'latitude' => 48.8847,
+            'longitude' => 2.3382,
+            'image_url' => 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800',
+            'deal_title' => 'Bowl healthy du jour',
+            'deal_description' => 'Quinoa, légumes rôtis, falafels maison, sauce tahini citronnée.',
+            'deal_image' => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800',
+            'original' => 1600,
+            'deal_price' => 800,
+            'quantity' => 18,
+        ],
+        [
+            'name' => 'Curry House',
+            'cuisine' => 'Indian',
+            'neighborhood' => 'Belleville',
+            'address' => '47 Rue de Belleville, 75019 Paris',
+            'latitude' => 48.8721,
+            'longitude' => 2.3787,
+            'image_url' => 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800',
+            'deal_title' => 'Thali végétarien complet',
+            'deal_description' => 'Trois currys, riz basmati, naan, raita et dessert. Un voyage en Inde.',
+            'deal_image' => 'https://images.unsplash.com/photo-1631292784640-2b24be784d5d?w=800',
+            'original' => 2500,
+            'deal_price' => 1300,
+            'quantity' => 8,
+        ],
+        [
+            'name' => 'Thai Express',
+            'cuisine' => 'Thai',
+            'neighborhood' => 'Le Marais',
+            'address' => '18 Rue Vieille du Temple, 75004 Paris',
+            'latitude' => 48.8590,
+            'longitude' => 2.3620,
+            'image_url' => 'https://images.unsplash.com/photo-1559847844-5315695dadae?w=800',
+            'deal_title' => 'Pad Thai + rouleaux de printemps',
+            'deal_description' => 'Pad Thai au poulet ou crevettes, deux rouleaux frais, sauce cacahuète.',
+            'deal_image' => 'https://images.unsplash.com/photo-1559314809-0d155014e29e?w=800',
+            'original' => 2000,
+            'deal_price' => 1000,
+            'quantity' => 14,
+        ],
+        [
+            'name' => 'La Petite Boulangerie',
+            'cuisine' => 'French',
+            'neighborhood' => 'Saint-Germain',
+            'address' => '3 Rue de Buci, 75006 Paris',
+            'latitude' => 48.8536,
+            'longitude' => 2.3375,
+            'image_url' => 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800',
+            'deal_title' => 'Sandwich du midi + viennoiserie',
+            'deal_description' => 'Baguette tradition garnie au choix, croissant ou pain au chocolat, café compris.',
+            'deal_image' => 'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=800',
+            'original' => 1400,
+            'deal_price' => 700,
+            'quantity' => 25,
+        ],
+        [
+            'name' => 'Trattoria Nonna',
+            'cuisine' => 'Italian',
+            'neighborhood' => 'Bastille',
+            'address' => '11 Rue de Lappe, 75011 Paris',
+            'latitude' => 48.8535,
+            'longitude' => 2.3760,
+            'image_url' => 'https://images.unsplash.com/photo-1481833761820-0509d3217039?w=800',
+            'deal_title' => 'Pasta carbonara authentique',
+            'deal_description' => 'Recette romaine, guanciale, pecorino, jaune d\'œuf. Servie avec une focaccia.',
+            'deal_image' => 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800',
+            'original' => 1900,
+            'deal_price' => 950,
+            'quantity' => 12,
+        ],
+        [
+            'name' => 'Brasserie Lumière',
+            'cuisine' => 'French',
+            'neighborhood' => 'Montmartre',
+            'address' => '29 Rue Lepic, 75018 Paris',
+            'latitude' => 48.8862,
+            'longitude' => 2.3360,
+            'image_url' => 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800',
+            'deal_title' => 'Burger artisanal + frites',
+            'deal_description' => 'Pain brioché, bœuf charolais, comté affiné, oignons confits, frites maison.',
+            'deal_image' => 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800',
+            'original' => 2100,
+            'deal_price' => 1050,
+            'quantity' => 16,
+        ],
+    ];
+
+    public function run(): void
+    {
+        foreach ($this->restaurants as $data) {
+            $restaurant = Restaurant::create([
+                'name' => $data['name'],
+                'slug' => Str::slug($data['name']),
+                'cuisine' => $data['cuisine'],
+                'neighborhood' => $data['neighborhood'],
+                'address' => $data['address'],
+                'latitude' => $data['latitude'],
+                'longitude' => $data['longitude'],
+                'image_url' => $data['image_url'],
+            ]);
+
+            Deal::create([
+                'restaurant_id' => $restaurant->id,
+                'slug' => Str::slug($data['deal_title']).'-'.Str::lower(Str::random(6)),
+                'title' => $data['deal_title'],
+                'description' => $data['deal_description'],
+                'image_url' => $data['deal_image'],
+                'original_price_cents' => $data['original'],
+                'deal_price_cents' => $data['deal_price'],
+                'available_until' => now()->endOfDay(),
+                'quantity_total' => $data['quantity'],
+                'quantity_remaining' => $data['quantity'],
+            ]);
+        }
+    }
+}
