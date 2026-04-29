@@ -1,6 +1,96 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Clock3, MapPin, Sparkles } from 'lucide-react';
 import { login, register } from '@/routes';
 import { index as dealsIndex } from '@/routes/deals';
+
+type FeaturedDeal = {
+    title: string;
+    image: string;
+    restaurant: string;
+    cuisine: string;
+    neighborhood: string;
+    priceCents: number;
+    originalCents: number;
+    accent: 'tomato' | 'basil' | 'saffron' | 'lavender';
+    closesAt: string;
+};
+
+const FEATURED: FeaturedDeal[] = [
+    {
+        title: 'Pizza Margherita & glass of Chianti',
+        image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
+        restaurant: 'Chez Mario',
+        cuisine: 'Italian',
+        neighborhood: 'Le Marais',
+        priceCents: 1200,
+        originalCents: 2400,
+        accent: 'tomato',
+        closesAt: '21:30',
+    },
+    {
+        title: 'Tonkotsu ramen with handmade gyoza',
+        image: 'https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=crop&w=800&q=80',
+        restaurant: 'Sakura Ramen',
+        cuisine: 'Japanese',
+        neighborhood: 'Latin Quarter',
+        priceCents: 1100,
+        originalCents: 2200,
+        accent: 'basil',
+        closesAt: '22:00',
+    },
+    {
+        title: 'Plat du jour & café gourmand',
+        image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80',
+        restaurant: 'Le Bistrot du Coin',
+        cuisine: 'French',
+        neighborhood: 'Saint-Germain',
+        priceCents: 1500,
+        originalCents: 2800,
+        accent: 'saffron',
+        closesAt: '20:45',
+    },
+];
+
+const CUISINES = [
+    'Italian',
+    'Japanese',
+    'Levantine',
+    'French',
+    'Vietnamese',
+    'Mexican',
+    'Korean',
+    'Greek',
+    'Thai',
+    'Iberian',
+    'Lebanese',
+    'Ethiopian',
+];
+
+const TICKER = [
+    { label: '47 kitchens open', dot: 'basil' as const },
+    { label: '12 plates under €10', dot: 'saffron' as const },
+    { label: 'Last call · 19:42', dot: 'tomato' as const },
+    { label: 'Tonight only · Le Marais', dot: 'lavender' as const },
+];
+
+const accentClasses: Record<FeaturedDeal['accent'], string> = {
+    tomato: 'bg-tomato text-white',
+    basil: 'bg-basil text-white',
+    saffron: 'bg-saffron text-ink',
+    lavender: 'bg-lavender text-ink',
+};
+
+const dotClasses: Record<'basil' | 'saffron' | 'tomato' | 'lavender', string> =
+    {
+        basil: 'bg-basil',
+        saffron: 'bg-saffron',
+        tomato: 'bg-tomato',
+        lavender: 'bg-lavender-deep',
+    };
+
+function formatPrice(cents: number) {
+    return `€${(cents / 100).toFixed(2).replace('.', ',')}`;
+}
 
 export default function Welcome({
     canRegister = true,
@@ -8,394 +98,734 @@ export default function Welcome({
     canRegister?: boolean;
 }) {
     const { auth } = usePage().props;
+    const ctaHref = auth.user ? dealsIndex().url : register().url;
+    const ctaLabel = auth.user
+        ? 'Browse tonight’s table'
+        : 'Claim a half-price seat';
 
     return (
         <>
-            <Head title="Welcome">
+            <Head title="Demi · Half-price plates, before they're gone">
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link
-                    href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600"
+                    href="https://fonts.bunny.net/css?family=fraunces:400,500,600,700|plus-jakarta-sans:400,500,600,700"
                     rel="stylesheet"
                 />
+                <meta
+                    name="description"
+                    content="Demi — half-price plates from Paris's best kitchens, before they close for the night."
+                />
             </Head>
-            <div className="flex min-h-screen flex-col items-center bg-[#FDFDFC] p-6 text-[#1b1b18] lg:justify-center lg:p-8 dark:bg-[#0a0a0a]">
-                <header className="mb-6 w-full max-w-[335px] text-sm not-has-[nav]:hidden lg:max-w-4xl">
-                    <nav className="flex items-center justify-end gap-4">
-                        {auth.user ? (
-                            <Link
-                                href={dealsIndex().url}
-                                className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-                            >
-                                Browse deals
-                            </Link>
-                        ) : (
-                            <>
-                                <Link
-                                    href={login()}
-                                    className="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-                                >
-                                    Log in
-                                </Link>
-                                {canRegister && (
-                                    <Link
-                                        href={register()}
-                                        className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-                                    >
-                                        Register
-                                    </Link>
-                                )}
-                            </>
-                        )}
-                    </nav>
-                </header>
-                <div className="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow starting:opacity-0">
-                    <main className="flex w-full max-w-[335px] flex-col-reverse lg:max-w-4xl lg:flex-row">
-                        <div className="flex-1 rounded-br-lg rounded-bl-lg bg-white p-6 pb-12 text-[13px] leading-[20px] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:rounded-tl-lg lg:rounded-br-none lg:p-20 dark:bg-[#161615] dark:text-[#EDEDEC] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
-                            <h1 className="mb-1 font-medium">
-                                Let's get started
-                            </h1>
-                            <p className="mb-2 text-[#706f6c] dark:text-[#A1A09A]">
-                                Laravel has an incredibly rich ecosystem.
-                                <br />
-                                We suggest starting with the following.
-                            </p>
-                            <ul className="mb-4 flex flex-col lg:mb-6">
-                                <li className="relative flex items-center gap-4 py-2 before:absolute before:top-1/2 before:bottom-0 before:left-[0.4rem] before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A]">
-                                    <span className="relative bg-white py-1 dark:bg-[#161615]">
-                                        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] dark:border-[#3E3E3A] dark:bg-[#161615]">
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A]" />
-                                        </span>
-                                    </span>
-                                    <span>
-                                        Read the
-                                        <a
-                                            href="https://laravel.com/docs"
-                                            target="_blank"
-                                            className="ml-1 inline-flex items-center space-x-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#FF4433]"
-                                        >
-                                            <span>Documentation</span>
-                                            <svg
-                                                width={10}
-                                                height={11}
-                                                viewBox="0 0 10 11"
-                                                fill="none"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                className="h-2.5 w-2.5"
-                                            >
-                                                <path
-                                                    d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                                    stroke="currentColor"
-                                                    strokeLinecap="square"
-                                                />
-                                            </svg>
-                                        </a>
-                                    </span>
-                                </li>
-                                <li className="relative flex items-center gap-4 py-2 before:absolute before:top-0 before:bottom-1/2 before:left-[0.4rem] before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A]">
-                                    <span className="relative bg-white py-1 dark:bg-[#161615]">
-                                        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] dark:border-[#3E3E3A] dark:bg-[#161615]">
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A]" />
-                                        </span>
-                                    </span>
-                                    <span>
-                                        Watch video tutorials at
-                                        <a
-                                            href="https://laracasts.com"
-                                            target="_blank"
-                                            className="ml-1 inline-flex items-center space-x-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#FF4433]"
-                                        >
-                                            <span>Laracasts</span>
-                                            <svg
-                                                width={10}
-                                                height={11}
-                                                viewBox="0 0 10 11"
-                                                fill="none"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                className="h-2.5 w-2.5"
-                                            >
-                                                <path
-                                                    d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                                    stroke="currentColor"
-                                                    strokeLinecap="square"
-                                                />
-                                            </svg>
-                                        </a>
-                                    </span>
-                                </li>
-                            </ul>
-                            <ul className="flex gap-3 text-sm leading-normal">
-                                <li>
-                                    <a
-                                        href="https://cloud.laravel.com"
-                                        target="_blank"
-                                        className="inline-block rounded-sm border border-black bg-[#1b1b18] px-5 py-1.5 text-sm leading-normal text-white hover:border-black hover:bg-black dark:border-[#eeeeec] dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:border-white dark:hover:bg-white"
-                                    >
-                                        Deploy now
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="relative -mb-px aspect-[335/364] w-full shrink-0 overflow-hidden rounded-t-lg bg-[#fff2f2] lg:mb-0 lg:-ml-px lg:aspect-auto lg:w-[438px] lg:rounded-t-none lg:rounded-r-lg dark:bg-[#1D0002]">
-                            {/* Laravel Logo */}
-                            <svg
-                                className="w-full max-w-none translate-y-0 text-[#F53003] opacity-100 transition-all duration-750 dark:text-[#F61500] starting:opacity-0 motion-safe:starting:translate-y-6"
-                                viewBox="0 0 438 104"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M17.2036 -3H0V102.197H49.5189V86.7187H17.2036V-3Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M110.256 41.6337C108.061 38.1275 104.945 35.3731 100.905 33.3681C96.8667 31.3647 92.8016 30.3618 88.7131 30.3618C83.4247 30.3618 78.5885 31.3389 74.201 33.2923C69.8111 35.2456 66.0474 37.928 62.9059 41.3333C59.7643 44.7401 57.3198 48.6726 55.5754 53.1293C53.8287 57.589 52.9572 62.274 52.9572 67.1813C52.9572 72.1925 53.8287 76.8995 55.5754 81.3069C57.3191 85.7173 59.7636 89.6241 62.9059 93.0293C66.0474 96.4361 69.8119 99.1155 74.201 101.069C78.5885 103.022 83.4247 103.999 88.7131 103.999C92.8016 103.999 96.8667 102.997 100.905 100.994C104.945 98.9911 108.061 96.2359 110.256 92.7282V102.195H126.563V32.1642H110.256V41.6337ZM108.76 75.7472C107.762 78.4531 106.366 80.8078 104.572 82.8112C102.776 84.8161 100.606 86.4183 98.0637 87.6206C95.5202 88.823 92.7004 89.4238 89.6103 89.4238C86.5178 89.4238 83.7252 88.823 81.2324 87.6206C78.7388 86.4183 76.5949 84.8161 74.7998 82.8112C73.004 80.8078 71.6319 78.4531 70.6856 75.7472C69.7356 73.0421 69.2644 70.1868 69.2644 67.1821C69.2644 64.1758 69.7356 61.3205 70.6856 58.6154C71.6319 55.9102 73.004 53.5571 74.7998 51.5522C76.5949 49.5495 78.738 47.9451 81.2324 46.7427C83.7252 45.5404 86.5178 44.9396 89.6103 44.9396C92.7012 44.9396 95.5202 45.5404 98.0637 46.7427C100.606 47.9451 102.776 49.5487 104.572 51.5522C106.367 53.5571 107.762 55.9102 108.76 58.6154C109.756 61.3205 110.256 64.1758 110.256 67.1821C110.256 70.1868 109.756 73.0421 108.76 75.7472Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M242.805 41.6337C240.611 38.1275 237.494 35.3731 233.455 33.3681C229.416 31.3647 225.351 30.3618 221.262 30.3618C215.974 30.3618 211.138 31.3389 206.75 33.2923C202.36 35.2456 198.597 37.928 195.455 41.3333C192.314 44.7401 189.869 48.6726 188.125 53.1293C186.378 57.589 185.507 62.274 185.507 67.1813C185.507 72.1925 186.378 76.8995 188.125 81.3069C189.868 85.7173 192.313 89.6241 195.455 93.0293C198.597 96.4361 202.361 99.1155 206.75 101.069C211.138 103.022 215.974 103.999 221.262 103.999C225.351 103.999 229.416 102.997 233.455 100.994C237.494 98.9911 240.611 96.2359 242.805 92.7282V102.195H259.112V32.1642H242.805V41.6337ZM241.31 75.7472C240.312 78.4531 238.916 80.8078 237.122 82.8112C235.326 84.8161 233.156 86.4183 230.614 87.6206C228.07 88.823 225.251 89.4238 222.16 89.4238C219.068 89.4238 216.275 88.823 213.782 87.6206C211.289 86.4183 209.145 84.8161 207.35 82.8112C205.554 80.8078 204.182 78.4531 203.236 75.7472C202.286 73.0421 201.814 70.1868 201.814 67.1821C201.814 64.1758 202.286 61.3205 203.236 58.6154C204.182 55.9102 205.554 53.5571 207.35 51.5522C209.145 49.5495 211.288 47.9451 213.782 46.7427C216.275 45.5404 219.068 44.9396 222.16 44.9396C225.251 44.9396 228.07 45.5404 230.614 46.7427C233.156 47.9451 235.326 49.5487 237.122 51.5522C238.917 53.5571 240.312 55.9102 241.31 58.6154C242.306 61.3205 242.806 64.1758 242.806 67.1821C242.805 70.1868 242.305 73.0421 241.31 75.7472Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M438 -3H421.694V102.197H438V-3Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M139.43 102.197H155.735V48.2834H183.712V32.1665H139.43V102.197Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M324.49 32.1665L303.995 85.794L283.498 32.1665H266.983L293.748 102.197H314.242L341.006 32.1665H324.49Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M376.571 30.3656C356.603 30.3656 340.797 46.8497 340.797 67.1828C340.797 89.6597 356.094 104 378.661 104C391.29 104 399.354 99.1488 409.206 88.5848L398.189 80.0226C398.183 80.031 389.874 90.9895 377.468 90.9895C363.048 90.9895 356.977 79.3111 356.977 73.269H411.075C413.917 50.1328 398.775 30.3656 376.571 30.3656ZM357.02 61.0967C357.145 59.7487 359.023 43.3761 376.442 43.3761C393.861 43.3761 395.978 59.7464 396.099 61.0967H357.02Z"
-                                    fill="currentColor"
-                                />
-                            </svg>
 
-                            {/* 13 */}
-                            <svg
-                                className="relative -mt-[6.6rem] -ml-8 w-[438px] max-w-none [--stroke-color:#1B1B18] lg:ml-0 dark:[--stroke-color:#FF750F]"
-                                viewBox="0 0 440 392"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <g className="text-[#1B1B18] opacity-100 mix-blend-darken transition-all delay-300 duration-750 dark:text-black dark:mix-blend-normal starting:opacity-0">
-                                    <mask
-                                        id="path-1-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="-0.328613"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="-0.328613"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z" />
-                                        <path d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-1-mask)"
-                                    />
-                                    <path
-                                        d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-1-mask)"
-                                    />
-                                </g>
+            <div className="relative min-h-screen overflow-hidden bg-cream font-sans text-ink antialiased dark:bg-ink dark:text-cream">
+                <BackdropFlourish />
+                <div className="demi-grain absolute inset-0" aria-hidden />
 
-                                <g className="text-[#F3BEC7] opacity-100 transition-all delay-400 duration-750 dark:text-[#4B0600] starting:opacity-0 motion-safe:starting:-translate-x-[26px]">
-                                    <mask
-                                        id="path-2-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="25.3357"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="25.3357"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z" />
-                                        <path d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-2-mask)"
-                                    />
-                                    <path
-                                        d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-2-mask)"
-                                    />
-                                </g>
+                <div className="relative">
+                    <TopRibbon />
+                    <Header
+                        loggedIn={Boolean(auth.user)}
+                        canRegister={canRegister}
+                    />
 
-                                <g className="text-[#F8B803] opacity-100 mix-blend-color transition-all delay-400 duration-750 dark:text-[#391800] dark:mix-blend-hard-light starting:opacity-0 motion-safe:starting:-translate-x-[51px]">
-                                    <mask
-                                        id="path-3-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="51"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="51"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z" />
-                                        <path d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-3-mask)"
-                                    />
-                                    <path
-                                        d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-3-mask)"
-                                    />
-                                </g>
+                    <Hero ctaHref={ctaHref} ctaLabel={ctaLabel} />
 
-                                <g className="text-[#F3BEC7] opacity-100 mix-blend-multiply transition-all delay-400 duration-750 dark:text-[#733000] dark:mix-blend-normal starting:opacity-0 motion-safe:starting:-translate-x-[78px]">
-                                    <mask
-                                        id="path-4-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="76.6643"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="76.6643"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z" />
-                                        <path d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-4-mask)"
-                                    />
-                                    <path
-                                        d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-4-mask)"
-                                    />
-                                </g>
+                    <Ticker />
 
-                                <g className="text-[#F3BEC7] opacity-100 mix-blend-hard-light transition-all delay-400 duration-750 dark:text-[#4B0600] starting:opacity-0 motion-safe:starting:-translate-x-[102px]">
-                                    <mask
-                                        id="path-5-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="102.329"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="102.329"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z" />
-                                        <path d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-5-mask)"
-                                    />
-                                    <path
-                                        d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-5-mask)"
-                                    />
-                                </g>
-                            </svg>
-                            <div className="absolute inset-0 rounded-t-lg shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:rounded-t-none lg:rounded-r-lg dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"></div>
-                        </div>
-                    </main>
+                    <CuisineMarquee />
+
+                    <Manifesto />
+
+                    <FeaturedSpread />
+
+                    <HowItWorks />
+
+                    <ClosingCta ctaHref={ctaHref} ctaLabel={ctaLabel} />
+
+                    <Footer />
                 </div>
-                <div className="hidden h-14.5 lg:block"></div>
             </div>
         </>
+    );
+}
+
+function BackdropFlourish() {
+    return (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -top-40 -left-32 h-[42rem] w-[42rem] rounded-full bg-lavender/40 blur-[110px] dark:bg-lavender/20" />
+            <div className="absolute top-[34rem] right-[-12rem] h-[34rem] w-[34rem] rounded-full bg-saffron/20 blur-[120px] dark:bg-saffron/10" />
+            <div className="absolute bottom-[-12rem] left-1/3 h-[36rem] w-[36rem] rounded-full bg-tomato/15 blur-[120px] dark:bg-tomato/10" />
+        </div>
+    );
+}
+
+function TopRibbon() {
+    return (
+        <div className="border-b border-ink/10 bg-ink text-cream dark:border-cream/10 dark:bg-cream dark:text-ink">
+            <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-6 px-6 py-2 text-[11px] tracking-[0.18em] uppercase lg:px-12">
+                <span className="flex items-center gap-2 opacity-80">
+                    <span className="demi-pulse inline-block size-1.5 rounded-full bg-tomato" />
+                    Live · Paris ·{' '}
+                    <span className="hidden sm:inline">Service du soir</span>
+                </span>
+                <span className="hidden items-center gap-6 opacity-70 md:flex">
+                    <span>Est. MMXXVI</span>
+                    <span>Issue №247</span>
+                    <span>Le journal des assiettes</span>
+                </span>
+                <span className="opacity-80">
+                    47 kitchens open ·{' '}
+                    <span className="font-display italic">à table</span>
+                </span>
+            </div>
+        </div>
+    );
+}
+
+function Header({
+    loggedIn,
+    canRegister,
+}: {
+    loggedIn: boolean;
+    canRegister: boolean;
+}) {
+    return (
+        <header className="relative z-10">
+            <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-6 px-6 py-6 lg:px-12 lg:py-8">
+                <Link
+                    href="/"
+                    className="group flex items-baseline gap-2"
+                    aria-label="Demi"
+                >
+                    <span className="font-display text-3xl font-semibold tracking-tight">
+                        Demi
+                    </span>
+                    <span className="hidden font-display text-3xl font-light text-lavender-deep italic transition-transform group-hover:translate-x-0.5 sm:inline">
+                        ·
+                    </span>
+                    <span className="hidden text-[11px] tracking-[0.22em] text-ink/60 uppercase sm:inline dark:text-cream/60">
+                        Half plates · Paris
+                    </span>
+                </Link>
+
+                <nav className="hidden items-center gap-8 text-sm text-ink/70 md:flex dark:text-cream/70">
+                    <a
+                        href="#how"
+                        className="transition-colors hover:text-ink dark:hover:text-cream"
+                    >
+                        How it works
+                    </a>
+                    <a
+                        href="#tonight"
+                        className="transition-colors hover:text-ink dark:hover:text-cream"
+                    >
+                        Tonight
+                    </a>
+                    <a
+                        href="#manifesto"
+                        className="transition-colors hover:text-ink dark:hover:text-cream"
+                    >
+                        Manifesto
+                    </a>
+                </nav>
+
+                <div className="flex items-center gap-2">
+                    {loggedIn ? (
+                        <Link
+                            href={dealsIndex().url}
+                            className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-cream transition-transform hover:-translate-y-0.5 dark:bg-cream dark:text-ink"
+                        >
+                            Browse tonight
+                            <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </Link>
+                    ) : (
+                        <>
+                            <Link
+                                href={login().url}
+                                className="hidden rounded-full px-4 py-2 text-sm text-ink/80 transition-colors hover:text-ink sm:inline-block dark:text-cream/80 dark:hover:text-cream"
+                            >
+                                Sign in
+                            </Link>
+                            {canRegister && (
+                                <Link
+                                    href={register().url}
+                                    className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-cream transition-transform hover:-translate-y-0.5 dark:bg-cream dark:text-ink"
+                                >
+                                    Get the table
+                                    <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                </Link>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+        </header>
+    );
+}
+
+function Hero({ ctaHref, ctaLabel }: { ctaHref: string; ctaLabel: string }) {
+    return (
+        <section className="relative">
+            <div className="mx-auto grid max-w-[88rem] grid-cols-1 gap-12 px-6 pt-8 pb-20 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:pt-16 lg:pb-32">
+                <div className="lg:col-span-7">
+                    <p
+                        className="demi-rise mb-8 inline-flex items-center gap-3 rounded-full border border-ink/15 bg-cream/60 px-4 py-1.5 text-[11px] tracking-[0.18em] text-ink/70 uppercase backdrop-blur dark:border-cream/15 dark:bg-ink/40 dark:text-cream/70"
+                        style={{ animationDelay: '0ms' }}
+                    >
+                        <Sparkles className="size-3 text-lavender-deep" />
+                        New issue · 29 April · No. 247
+                    </p>
+
+                    <h1
+                        className="demi-rise font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-[-0.03em] text-balance"
+                        style={{ animationDelay: '80ms' }}
+                    >
+                        À demi-prix.
+                        <br />
+                        <span className="font-light text-lavender-deep italic">
+                            À&nbsp;table.
+                        </span>
+                    </h1>
+
+                    <p
+                        className="demi-rise mt-8 max-w-xl text-lg leading-relaxed text-ink/70 dark:text-cream/70"
+                        style={{ animationDelay: '180ms' }}
+                    >
+                        Half-price plates from Paris's most loved kitchens — in
+                        the last hour before they close. Beautiful food. Honest
+                        prices. Less waste in the bin.
+                    </p>
+
+                    <div
+                        className="demi-rise mt-10 flex flex-wrap items-center gap-4"
+                        style={{ animationDelay: '260ms' }}
+                    >
+                        <Link
+                            href={ctaHref}
+                            className="group inline-flex items-center gap-3 rounded-full bg-ink px-7 py-4 text-base font-medium text-cream shadow-[0_8px_30px_-12px_rgb(35_38_70/0.55)] transition-transform hover:-translate-y-0.5 dark:bg-cream dark:text-ink"
+                        >
+                            {ctaLabel}
+                            <ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </Link>
+                        <a
+                            href="#tonight"
+                            className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-cream/40 px-6 py-4 text-base font-medium text-ink backdrop-blur-sm transition-colors hover:bg-cream dark:border-cream/20 dark:bg-ink/40 dark:text-cream dark:hover:bg-ink/70"
+                        >
+                            See tonight's plates
+                            <span className="font-display text-lavender-deep italic">
+                                →
+                            </span>
+                        </a>
+                    </div>
+
+                    <dl
+                        className="demi-rise mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-ink/15 pt-8 dark:border-cream/15"
+                        style={{ animationDelay: '360ms' }}
+                    >
+                        <div>
+                            <dt className="text-[10px] tracking-[0.22em] text-ink/55 uppercase dark:text-cream/55">
+                                Kitchens
+                            </dt>
+                            <dd className="mt-1 font-display text-3xl">312</dd>
+                        </div>
+                        <div>
+                            <dt className="text-[10px] tracking-[0.22em] text-ink/55 uppercase dark:text-cream/55">
+                                Plates saved
+                            </dt>
+                            <dd className="mt-1 font-display text-3xl">48k</dd>
+                        </div>
+                        <div>
+                            <dt className="text-[10px] tracking-[0.22em] text-ink/55 uppercase dark:text-cream/55">
+                                Avg. saving
+                            </dt>
+                            <dd className="mt-1 font-display text-3xl">52%</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div className="relative lg:col-span-5">
+                    <HeroCardStack />
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function HeroCardStack() {
+    return (
+        <div className="relative mx-auto h-[34rem] w-full max-w-md sm:h-[36rem] lg:h-[44rem]">
+            <div className="absolute -top-2 right-2 z-30 hidden rotate-[8deg] flex-col items-center justify-center rounded-full border border-ink/30 bg-cream px-3 py-3 text-center font-display text-[10px] tracking-[0.18em] text-ink uppercase shadow-sm sm:flex dark:border-cream/30 dark:bg-ink dark:text-cream">
+                <span>Last</span>
+                <span>call</span>
+            </div>
+
+            <div className="demi-float-1 absolute top-12 left-2 z-10 w-64 rotate-[-5deg]">
+                <DealMiniCard deal={FEATURED[2]} badge="20:45" />
+            </div>
+
+            <div className="demi-float-3 absolute top-32 right-0 z-20 w-72">
+                <DealMiniCard deal={FEATURED[1]} badge="22:00" />
+            </div>
+
+            <div className="demi-float-2 absolute bottom-0 left-1/2 z-30 w-72 -translate-x-1/2">
+                <DealMiniCard deal={FEATURED[0]} badge="21:30" primary />
+            </div>
+        </div>
+    );
+}
+
+function DealMiniCard({
+    deal,
+    badge,
+    primary = false,
+}: {
+    deal: FeaturedDeal;
+    badge: string;
+    primary?: boolean;
+}) {
+    return (
+        <article
+            className={
+                'overflow-hidden rounded-2xl border border-ink/10 bg-card shadow-[0_30px_60px_-30px_rgb(35_38_70/0.4)] transition-transform dark:border-cream/10' +
+                (primary ? ' ring-1 ring-lavender/60' : '')
+            }
+        >
+            <div className="relative aspect-[5/4] overflow-hidden bg-muted">
+                <img
+                    src={deal.image}
+                    alt={deal.title}
+                    className="size-full object-cover"
+                    loading="lazy"
+                />
+                <span
+                    className={
+                        'absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.15em] uppercase ' +
+                        accentClasses[deal.accent]
+                    }
+                >
+                    <Clock3 className="size-3" />
+                    Closes {badge}
+                </span>
+                <span className="absolute right-3 bottom-3 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium text-ink shadow-sm">
+                    −50%
+                </span>
+            </div>
+            <div className="space-y-2 px-4 py-4">
+                <p className="text-[10px] tracking-[0.18em] text-ink/55 uppercase dark:text-cream/55">
+                    {deal.restaurant} · {deal.neighborhood}
+                </p>
+                <h3 className="font-display text-lg leading-tight text-ink dark:text-cream">
+                    {deal.title}
+                </h3>
+                <div className="flex items-baseline gap-2 pt-1">
+                    <span className="font-display text-2xl text-ink dark:text-cream">
+                        {formatPrice(deal.priceCents)}
+                    </span>
+                    <span className="text-sm text-ink/45 line-through dark:text-cream/45">
+                        {formatPrice(deal.originalCents)}
+                    </span>
+                </div>
+            </div>
+        </article>
+    );
+}
+
+function Ticker() {
+    return (
+        <div className="relative border-y border-ink/10 bg-cream/60 backdrop-blur-sm dark:border-cream/10 dark:bg-ink/40">
+            <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-10 gap-y-3 px-6 py-5 text-sm lg:px-12">
+                <span className="flex items-center gap-2 font-display text-ink/80 italic dark:text-cream/80">
+                    Right now
+                    <span className="font-sans text-[10px] tracking-[0.22em] text-ink/40 uppercase not-italic dark:text-cream/40">
+                        — in Paris
+                    </span>
+                </span>
+                <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                    {TICKER.map((item) => (
+                        <li
+                            key={item.label}
+                            className="flex items-center gap-2 text-ink/70 dark:text-cream/70"
+                        >
+                            <span
+                                className={
+                                    'demi-pulse size-1.5 rounded-full ' +
+                                    dotClasses[item.dot]
+                                }
+                            />
+                            {item.label}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+}
+
+function CuisineMarquee() {
+    const items = [...CUISINES, ...CUISINES];
+
+    return (
+        <div className="relative overflow-hidden border-b border-ink/10 bg-ink py-7 text-cream dark:border-cream/10 dark:bg-cream dark:text-ink">
+            <div className="demi-marquee flex w-max items-center gap-12 font-display text-3xl tracking-tight whitespace-nowrap md:text-4xl">
+                {items.map((cuisine, i) => (
+                    <span key={i} className="flex items-center gap-12">
+                        <span
+                            className={
+                                i % 3 === 0
+                                    ? 'text-lavender italic'
+                                    : i % 3 === 1
+                                      ? 'text-cream dark:text-ink'
+                                      : 'text-saffron italic'
+                            }
+                        >
+                            {cuisine}
+                        </span>
+                        <span className="size-1.5 rounded-full bg-cream/40 dark:bg-ink/40" />
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function Manifesto() {
+    return (
+        <section
+            id="manifesto"
+            className="relative mx-auto max-w-[88rem] px-6 py-24 lg:px-12 lg:py-36"
+        >
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+                <div className="lg:col-span-3">
+                    <p className="text-[11px] tracking-[0.22em] text-ink/55 uppercase dark:text-cream/55">
+                        ¶ Manifesto
+                    </p>
+                    <p className="mt-3 font-display text-2xl text-lavender-deep italic">
+                        On waste &amp;
+                        <br />
+                        beautiful food.
+                    </p>
+                </div>
+
+                <blockquote className="lg:col-span-9">
+                    <p className="font-display text-[clamp(1.75rem,3.5vw,3rem)] leading-[1.15] tracking-[-0.01em] text-balance text-ink dark:text-cream">
+                        We don't believe a perfectly good plate of pasta should
+                        end up in the bin because the kitchen{' '}
+                        <span className="text-lavender-deep italic">
+                            stops serving at ten.
+                        </span>{' '}
+                        Demi sells the last hour of the menu — half price, no
+                        haggling, no apologies. The chefs get a clean close. You
+                        get dinner. The planet gets a break.
+                    </p>
+                    <footer className="mt-10 flex items-center gap-4 text-sm text-ink/60 dark:text-cream/60">
+                        <span className="block h-px w-10 bg-ink/40 dark:bg-cream/40" />
+                        <span>The editors, Paris · 11ᵉ</span>
+                    </footer>
+                </blockquote>
+            </div>
+        </section>
+    );
+}
+
+function FeaturedSpread() {
+    return (
+        <section
+            id="tonight"
+            className="relative bg-ink py-24 text-cream lg:py-32 dark:bg-cream dark:text-ink"
+        >
+            <div className="mx-auto max-w-[88rem] px-6 lg:px-12">
+                <div className="flex flex-wrap items-end justify-between gap-6 border-b border-cream/15 pb-8 dark:border-ink/15">
+                    <div>
+                        <p className="text-[11px] tracking-[0.22em] text-cream/55 uppercase dark:text-ink/55">
+                            Tonight's spread
+                        </p>
+                        <h2 className="mt-2 font-display text-4xl tracking-tight md:text-6xl">
+                            What's on the table —{' '}
+                            <span className="text-lavender italic">
+                                hot off the pass.
+                            </span>
+                        </h2>
+                    </div>
+                    <Link
+                        href={dealsIndex().url}
+                        className="group inline-flex items-center gap-2 rounded-full border border-cream/25 px-5 py-2.5 text-sm transition-colors hover:bg-cream hover:text-ink dark:border-ink/25 dark:hover:bg-ink dark:hover:text-cream"
+                    >
+                        See the full menu
+                        <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </Link>
+                </div>
+
+                <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {FEATURED.map((deal, i) => (
+                        <FeatureCard
+                            key={deal.title}
+                            deal={deal}
+                            index={i + 1}
+                        />
+                    ))}
+                </div>
+
+                <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-3 text-sm text-cream/65 dark:text-ink/65">
+                    <span className="flex items-center gap-2">
+                        <MapPin className="size-4 text-lavender" />
+                        Within 1.4 km of you
+                    </span>
+                    <span className="flex items-center gap-2">
+                        <Clock3 className="size-4 text-lavender" />
+                        Updated every 60 seconds
+                    </span>
+                    <span className="font-display italic">
+                        — pas mal, hein?
+                    </span>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function FeatureCard({ deal, index }: { deal: FeaturedDeal; index: number }) {
+    return (
+        <article className="group relative overflow-hidden rounded-3xl bg-cream text-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.55)] transition-transform hover:-translate-y-1 dark:bg-ink dark:text-cream">
+            <div className="absolute top-4 left-4 z-10 inline-flex size-10 items-center justify-center rounded-full bg-ink/85 font-display text-sm text-cream backdrop-blur-sm dark:bg-cream/85 dark:text-ink">
+                {String(index).padStart(2, '0')}
+            </div>
+            <div className="relative aspect-[5/4] overflow-hidden">
+                <img
+                    src={deal.image}
+                    alt={deal.title}
+                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                />
+                <span
+                    className={
+                        'absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.18em] uppercase ' +
+                        accentClasses[deal.accent]
+                    }
+                >
+                    <Clock3 className="size-3" />
+                    Closes {deal.closesAt}
+                </span>
+            </div>
+            <div className="space-y-3 px-6 py-6">
+                <p className="text-[10px] tracking-[0.22em] text-ink/55 uppercase dark:text-cream/55">
+                    {deal.restaurant} · {deal.cuisine} · {deal.neighborhood}
+                </p>
+                <h3 className="font-display text-2xl leading-tight">
+                    {deal.title}
+                </h3>
+                <div className="flex items-baseline justify-between border-t border-ink/10 pt-4 dark:border-cream/10">
+                    <div className="flex items-baseline gap-3">
+                        <span className="font-display text-3xl">
+                            {formatPrice(deal.priceCents)}
+                        </span>
+                        <span className="text-sm text-ink/40 line-through dark:text-cream/40">
+                            {formatPrice(deal.originalCents)}
+                        </span>
+                    </div>
+                    <span className="rounded-full bg-lavender/40 px-3 py-1 text-xs font-medium text-ink dark:bg-lavender/30 dark:text-cream">
+                        −
+                        {Math.round(
+                            (1 - deal.priceCents / deal.originalCents) * 100,
+                        )}
+                        %
+                    </span>
+                </div>
+            </div>
+        </article>
+    );
+}
+
+function HowItWorks() {
+    const steps = [
+        {
+            kicker: 'Find',
+            title: 'Open Demi at dusk.',
+            body: "Tonight's menus arrive at 18:00. Sorted by walking distance, ordered by what closes first.",
+        },
+        {
+            kicker: 'Reserve',
+            title: 'Tap the plate you want.',
+            body: 'One seat, one tap. We hold the dish for you for fifteen minutes — long enough to walk over.',
+        },
+        {
+            kicker: 'Eat',
+            title: 'Sit down. Enjoy. Leave full.',
+            body: "Show the kitchen your code. Pay nothing — it's already done. Tip the chef. Tell a friend.",
+        },
+    ];
+
+    return (
+        <section id="how" className="relative">
+            <div className="mx-auto max-w-[88rem] px-6 py-24 lg:px-12 lg:py-36">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <p className="text-[11px] tracking-[0.22em] text-ink/55 uppercase dark:text-cream/55">
+                            ¶ How it works
+                        </p>
+                        <h2 className="mt-2 font-display text-4xl tracking-tight md:text-6xl">
+                            Three small acts,
+                            <br />
+                            <span className="text-lavender-deep italic">
+                                one good dinner.
+                            </span>
+                        </h2>
+                    </div>
+                    <p className="max-w-md text-base text-ink/65 dark:text-cream/65">
+                        We've kept the choreography simple. Demi is a kitchen,
+                        a menu and a clock — all on your phone.
+                    </p>
+                </div>
+
+                <ol className="mt-14 grid grid-cols-1 gap-px bg-ink/10 lg:grid-cols-3 dark:bg-cream/10">
+                    {steps.map((step, i) => (
+                        <li
+                            key={step.kicker}
+                            className="relative bg-cream p-8 lg:p-10 dark:bg-ink"
+                        >
+                            <div className="flex items-start justify-between">
+                                <span className="font-display text-7xl leading-none text-lavender-deep md:text-8xl">
+                                    {String(i + 1).padStart(2, '0')}
+                                </span>
+                                <span className="rounded-full border border-ink/15 px-3 py-1 text-[10px] tracking-[0.22em] text-ink/65 uppercase dark:border-cream/15 dark:text-cream/65">
+                                    {step.kicker}
+                                </span>
+                            </div>
+                            <h3 className="mt-10 font-display text-2xl leading-tight md:text-3xl">
+                                {step.title}
+                            </h3>
+                            <p className="mt-4 text-base text-ink/65 dark:text-cream/65">
+                                {step.body}
+                            </p>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </section>
+    );
+}
+
+function ClosingCta({
+    ctaHref,
+    ctaLabel,
+}: {
+    ctaHref: string;
+    ctaLabel: string;
+}) {
+    return (
+        <section className="relative px-6 pb-20 lg:px-12 lg:pb-32">
+            <div className="relative mx-auto max-w-[88rem] overflow-hidden rounded-[2.5rem] bg-lavender p-10 text-ink shadow-[0_40px_80px_-40px_rgb(124_114_232/0.45)] md:p-16 lg:p-20">
+                <div
+                    aria-hidden
+                    className="absolute -top-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-cream/40 blur-3xl"
+                />
+                <div
+                    aria-hidden
+                    className="absolute -bottom-24 -left-12 h-[24rem] w-[24rem] rounded-full bg-saffron/40 blur-3xl"
+                />
+
+                <div className="relative grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
+                    <div className="lg:col-span-8">
+                        <p className="text-[11px] tracking-[0.22em] text-ink/65 uppercase">
+                            ¶ Bon appétit
+                        </p>
+                        <h2 className="mt-3 font-display text-5xl leading-[0.95] tracking-tight md:text-7xl lg:text-[6.5rem]">
+                            Dinner's
+                            <br />
+                            <span className="italic">half off.</span>
+                            <br />
+                            Bring an{' '}
+                            <span className="text-cream italic">appetite.</span>
+                        </h2>
+                    </div>
+                    <div className="lg:col-span-4 lg:pl-6">
+                        <p className="max-w-sm text-base text-ink/75">
+                            Sign up in thirty seconds and the next plate that
+                            opens within walking distance is yours for half.
+                        </p>
+                        <Link
+                            href={ctaHref}
+                            className="group mt-8 inline-flex items-center gap-3 rounded-full bg-ink px-7 py-4 text-base font-medium text-cream transition-transform hover:-translate-y-0.5"
+                        >
+                            {ctaLabel}
+                            <ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </Link>
+                        <p className="mt-4 text-xs text-ink/55">
+                            Free. No subscription. No card to start.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function Footer() {
+    return (
+        <footer className="border-t border-ink/10 bg-cream py-12 dark:border-cream/10 dark:bg-ink">
+            <div className="mx-auto flex max-w-[88rem] flex-col gap-8 px-6 lg:flex-row lg:items-end lg:justify-between lg:px-12">
+                <div>
+                    <p className="font-display text-3xl font-semibold tracking-tight">
+                        Demi.
+                        <span className="font-light text-lavender-deep italic">
+                            {' '}
+                            Half plates, full tables.
+                        </span>
+                    </p>
+                    <p className="mt-3 max-w-md text-sm text-ink/55 dark:text-cream/55">
+                        A small Parisian project. Built with respect for chefs,
+                        diners and the planet — in that order.
+                    </p>
+                </div>
+                <div className="grid grid-cols-2 gap-8 text-sm text-ink/65 sm:grid-cols-3 dark:text-cream/65">
+                    <div>
+                        <p className="text-[10px] tracking-[0.22em] text-ink/40 uppercase dark:text-cream/40">
+                            Eat
+                        </p>
+                        <ul className="mt-3 space-y-1.5">
+                            <li>
+                                <Link href={dealsIndex().url}>
+                                    Tonight's plates
+                                </Link>
+                            </li>
+                            <li>
+                                <a href="#manifesto">Manifesto</a>
+                            </li>
+                            <li>
+                                <a href="#how">How it works</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p className="text-[10px] tracking-[0.22em] text-ink/40 uppercase dark:text-cream/40">
+                            Kitchen
+                        </p>
+                        <ul className="mt-3 space-y-1.5">
+                            <li>For chefs</li>
+                            <li>Press</li>
+                            <li>Stories</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p className="text-[10px] tracking-[0.22em] text-ink/40 uppercase dark:text-cream/40">
+                            Talk
+                        </p>
+                        <ul className="mt-3 space-y-1.5">
+                            <li>bonsoir@demi.paris</li>
+                            <li>@demi.paris</li>
+                            <li>Paris, 11ᵉ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div className="mx-auto mt-10 flex max-w-[88rem] flex-wrap items-center justify-between gap-4 border-t border-ink/10 px-6 pt-6 text-xs text-ink/50 lg:px-12 dark:border-cream/10 dark:text-cream/50">
+                <span>
+                    © {new Date().getFullYear()} Demi · Le journal des
+                    assiettes.
+                </span>
+                <span className="font-display italic">
+                    Mangez bien. Jetez moins.
+                </span>
+            </div>
+        </footer>
     );
 }
